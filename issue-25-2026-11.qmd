@@ -1,0 +1,77 @@
+---
+title: "openwashdata Newsletter - Issue 25"
+date: "2026-11-18"
+format:
+  markdown:
+    wrap: none
+editor_options:
+  chunk_output_type: console
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+```
+
+```{=markdown}
+[View this email in your browser]({{ email_url }})
+```
+
+Welcome back to our newsletter! This month our blog carries a new
+article by Emmanuel Mhango of BASEflow Malawi on what the FAIR and CARE
+principles mean for WASH data in practice, and we show how the same
+question of who has a say in data is answered in a project on
+transdisciplinary research that we are part of.
+
+## 📄 Blog Highlights: FAIR and CARE in WASH data stewardship
+
+Emmanuel Mhango, Data Steward at BASEflow Malawi, has written a third
+article on open science in the WASH sector, first published on LinkedIn
+and now on our blog. The FAIR principles ask whether data can be found,
+accessed, combined and reused. The CARE principles, written for the
+governance of Indigenous data, ask who benefits from that reuse, who has
+the authority to decide, and whether the people represented are
+respected. Emmanuel works through what both mean for WASH data: findable
+without exposing vulnerable water points, accessible without making
+everything public, interoperable through shared identifiers for wells
+and water points, and governed together with the communities the data
+describe. He closes with five steps from principle to practice and a set
+of indicators that measure the effect on services rather than
+compliance.
+
+The same question comes up in a project we are part of outside the WASH
+sector. FAIRqual, a project of the Transdisciplinarity Lab at ETH Zurich
+funded by the same Open Research Data programme as openwashdata, asks how
+data from transdisciplinary research should be governed when researchers
+and practitioners produce the data together. Its e-learning module takes
+the CARE principles as inspiration for giving the people who help
+generate data a stake in the decisions about it. Its Data Governance
+Concept template is a document that researchers and practitioners write
+together at the start of a project, in which they agree who takes part in
+decisions about the data, where the data will be kept, and who may use
+it. Emmanuel's five steps for a WASH institution and the template for a
+research project answer the same question from two sides: who has a say
+in the data, and when is that agreed.
+
+- [Operationalizing FAIR and CARE data stewardship principles in WASH
+  systems](https://openwashdata.org/pages/blog/posts/2026-10-27-fair-care-wash-data/)
+- [Qualitative Data Governance for Transdisciplinary and Participatory
+  Research](https://courses.openlearnity.org/learning/course/course-v1:ETH_domain+qualitative+datagovernance/home),
+  the FAIRqual e-learning module, about 30 minutes
+- [Data Governance Concept template for transdisciplinary
+  research](https://doi.org/10.5281/zenodo.23062613), as a Word document
+  and as Markdown
+
+## Get Involved
+
+We believe the openwashdata project prospers when we have **YOU**
+work together and promote open science and data practice! No matter
+what background you are from, we come up with some ways for you to
+get involved:
+
+- [Join our chatroom to meet
+  people!](https://openwashdata.org/pages/get-started/chat/)
+- [Share your WASH data with
+  us](https://openwashdata.org/pages/blog/posts/2024-05-17-data-publication-1/)
+- Spread the word. Forward this email.
+- Got more ideas? [Leave us a message on Matrix to
+  collaborate!](https://matrix.to/#/%23openwashdata-lobby:staffchat.ethz.ch)
