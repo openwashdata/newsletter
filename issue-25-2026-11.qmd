@@ -63,9 +63,9 @@ this email and we find a time for a call.
 Two data packages are new since our last issue. One of them is our
 dataset of the month.
 
-- `guluswm` - <https://openwashdata.github.io/guluswm>:
+- [guluswm](https://openwashdata.github.io/guluswm):
   `r gsub("\\s+", " ", packageDescription("guluswm")$Title)`
-- `kalaiwash` - <https://openwashdata.github.io/kalaiwash>:
+- [kalaiwash](https://openwashdata.github.io/kalaiwash):
   `r gsub("\\s+", " ", packageDescription("kalaiwash")$Title)`
 
 ## 📊 Dataset of the Month: guluswm
