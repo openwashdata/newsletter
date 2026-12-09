@@ -1,0 +1,282 @@
+---
+title: "openwashdata Newsletter - Issue 25"
+date: "2026-12-09"
+format:
+  markdown:
+    wrap: none
+editor_options:
+  chunk_output_type: console
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+```
+
+```{=markdown}
+[View this email in your browser]({{ email_url }})
+```
+
+Welcome back to our newsletter! This is our last issue of 2026, and it
+opens with an invitation to work with us in 2027. The dataset of the
+month comes from Gulu City in northern Uganda and shows how 424
+households handle their waste.
+
+## 🤝 A call for partners in 2027
+
+We have plans for 2027. For some of them we do not know yet whether
+there will be funding, and we are talking to several people about it.
+
+A lot of WASH data is already public, as a spreadsheet beside an article
+or a file in a repository. Our tools now let us turn such data into a
+documented data package in a short time. That leaves the time for the
+conversations with the people who collected and shared the data. They
+receive a data package with a DOI and a citation, so that their work can
+be found, reused and credited.
+
+This year we published
+[kalaiwash](https://openwashdata.github.io/kalaiwash) together with
+Helvetas, with household survey data from a water, sanitation and
+hygiene project in Mozambique. We are in conversation with two more
+organisations about publishing sanitation data that they hold.
+
+If you want to work with us in 2027:
+
+- Publish a dataset with us
+- Write a proposal with us
+- Point us to public data that deserves to become a data package
+- Learn with us how to work with data using the AI tools that many of us
+  now have, and not yet all of us
+
+Reply to this email and tell us what you have in mind.
+
+### To funders: fund us
+
+openwashdata was built with Swiss funding for open research data, and
+that funding has ended. If you fund WASH research or programmes, we
+would like to talk to you. There are several ways to fund this work: the
+publishing of the data that your grantees collect, places in our free
+data science course, or the tools and the team behind both. Reply to
+this email and we find a time for a call.
+
+## 📦 New data packages
+
+Two data packages are new since our last issue. One of them is our
+dataset of the month.
+
+- [guluswm](https://openwashdata.github.io/guluswm):
+  `r gsub("\\s+", " ", packageDescription("guluswm")$Title)`
+- [kalaiwash](https://openwashdata.github.io/kalaiwash):
+  `r gsub("\\s+", " ", packageDescription("kalaiwash")$Title)`
+
+## 📊 Dataset of the Month: guluswm
+
+guluswm holds the field data of a household solid waste study in Gulu
+City in northern Uganda, published by Ivan Feni, Charles B. Niwagaba and
+their co-authors. In September 2026 the field team interviewed 424
+households in six areas of the city about how they store and dispose of
+their waste, the collection service, and what they pay or would pay for
+it. In early October the waste that 95 households had kept for seven
+days was weighed and sorted into 16 fractions.
+
+Burning is the disposal method named most often, by 167 of the 422
+households that answered, ahead of collection by a service provider with
+105. Of 406 households, 89 pay for waste collection, and 222 of 401 say
+they are willing to pay for an improved service. Everyone who
+contributed to the data is listed as an author of the package: the study
+team, the enumerators and the colleague who supported the field work.
+
+```{r}
+#| label: card-guluswm
+#| include: false
+
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+source("R/card.R")
+
+card <- owd_card_stats("guluswm", dataset = "guluswm_survey",
+  countries = "Gulu City, Uganda")
+
+# Share of the households that named each disposal method. A household
+# can name more than one method, so the shares add up to more than 100.
+method_labels <- c(
+  "Burning" = "Burning",
+  "Collected by service provider" = "Collected by a service provider",
+  "Backyard dumping" = "Backyard dumping",
+  "Taken to collection point/skip" =
+    "Taken to a collection point or skip",
+  "Rubbish pit" = "Rubbish pit",
+  "Roadside dumping" = "Roadside dumping"
+)
+
+answered <- card$data |>
+  filter(!is.na(disposal_method))
+
+n_answered <- nrow(answered)
+
+methods <- answered |>
+  separate_longer_delim(disposal_method, "; ") |>
+  distinct(household_id, disposal_method) |>
+  mutate(label = if_else(disposal_method %in% names(method_labels),
+    unname(method_labels[disposal_method]), "Other methods")) |>
+  distinct(household_id, label) |>
+  count(label, name = "n") |>
+  mutate(
+    group = if_else(grepl("Collected|collection point", label),
+      "Collection", "No collection")
+  ) |>
+  arrange(label == "Other methods", desc(n)) |>
+  mutate(label = factor(label, levels = rev(label)))
+
+# chart-1 and a neutral grey from openwashdata/brand
+palette <- c("Collection" = "#8a3a8a", "No collection" = "#b9b9b9")
+font <- "Atkinson Hyperlegible Next"
+
+p <- ggplot(methods, aes(x = n, y = label, fill = group)) +
+  geom_col(width = 0.8) +
+  geom_text(aes(label = n), hjust = 0, nudge_x = 2,
+    family = font, size = 3.2, colour = owd_colors[["dark"]]) +
+  scale_fill_manual(values = palette, name = NULL) +
+  scale_x_continuous(limits = c(0, 185), breaks = seq(0, 150, 50),
+    expand = expansion(mult = c(0, 0.02))) +
+  labs(
+    title = "Burning is the disposal method named most often",
+    subtitle = paste("Of", n_answered, "households in Gulu City, the number",
+      "that named each disposal method"),
+    x = "Number of households", y = NULL
+  ) +
+  theme_owd() +
+  theme(
+    text = element_text(family = font),
+    panel.grid.major.x = element_line(colour = "#e3e3e3"),
+    panel.grid.major.y = element_blank(),
+    legend.position = "top",
+    legend.justification = "left",
+    axis.title.x = element_text(colour = owd_colors[["gray"]], size = 10)
+  )
+
+n_of <- function(x) methods$n[methods$label == x]
+
+img <- owd_card_save(p, card, height = 4.2, alt = paste0(
+  "Bar chart of the waste disposal methods named by ", n_answered,
+  " households in Gulu City, Uganda. ", n_of("Burning"),
+  " households burn their waste, ",
+  n_of("Collected by a service provider"),
+  " have it collected by a service provider, ",
+  n_of("Backyard dumping"), " dump it in the backyard and ",
+  n_of("Taken to a collection point or skip"),
+  " take it to a collection point or skip."))
+print(methods)
+```
+
+`r img`
+
+`r owd_card_line(card)`
+
+### Your answers to last month's question
+
+```{r}
+#| label: survey-monitoringgap
+#| include: false
+
+# The answers to the question of issue 24, as counts from
+# data/survey-monitoringgap.csv (written by R/survey.R, source
+# Buttondown). The column n holds the answers given by readers; the
+# script explains which recorded answers are left out.
+survey <- read.csv("data/survey-monitoringgap.csv")
+n_answers <- sum(survey$n)
+n_of_answer <- function(pattern) survey$n[grepl(pattern, survey$answer)]
+number_word <- function(x) {
+  words <- c("one", "two", "three", "four", "five", "six", "seven",
+    "eight", "nine", "ten", "eleven", "twelve")
+  ifelse(x >= 1 & x <= 12, words[pmax(x, 1)], as.character(x))
+}
+capital <- function(x) paste0(toupper(substr(x, 1, 1)), substring(x, 2))
+
+# The chart looks like the survey in the email: one field per answer.
+# A field is filled as far as the share of the answer reaches, and the
+# number of answers stands beside it.
+fields <- survey |>
+  mutate(row = rev(seq_along(answer)), share = n / sum(n))
+
+field <- function(xmax, row, fill, border) {
+  annotation_custom(
+    grid::roundrectGrob(r = grid::unit(6, "pt"),
+      gp = grid::gpar(fill = fill, col = border, lwd = 1)),
+    xmin = 0, xmax = xmax, ymin = row - 0.4, ymax = row + 0.4)
+}
+
+# a tint of the openwashdata purple for the filled part
+fill_answer <- "#e3cfe3"
+fill_empty <- "#ffffff"
+border_empty <- "#c9c9c9"
+
+p_survey <- ggplot(fields, aes(y = row)) +
+  lapply(fields$row, function(r) field(1, r, fill_empty, border_empty)) +
+  lapply(which(fields$n > 0), function(i)
+    field(fields$share[i], fields$row[i], fill_answer, NA)) +
+  geom_text(aes(x = 0.025, label = answer), hjust = 0, size = 4.2,
+    family = font, colour = owd_colors[["dark"]]) +
+  geom_text(aes(x = 1.03, label = n), hjust = 0, size = 4.2,
+    fontface = "bold", family = font, colour = owd_colors[["dark"]]) +
+  scale_x_continuous(limits = c(0, 1.08), expand = expansion(0)) +
+  scale_y_continuous(limits = c(0.5, nrow(fields) + 0.5),
+    expand = expansion(0)) +
+  labs(
+    title = survey$question[1],
+    subtitle = paste(capital(number_word(n_answers)), "answers"),
+    x = NULL, y = NULL
+  ) +
+  theme_owd() +
+  theme(
+    text = element_text(family = font),
+    axis.text = element_blank(),
+    axis.ticks = element_blank(),
+    panel.grid.major = element_blank(),
+    panel.grid.minor = element_blank(),
+    plot.margin = margin(10, 10, 10, 10)
+  )
+
+survey_path <- "images/survey-monitoringgap.png"
+ggsave(survey_path, plot = p_survey, width = 7, height = 3.4, dpi = 300,
+  bg = "white")
+survey_alt <- paste0("The four answer options of the survey as bars, with the number of readers who chose each. ",
+  paste0(survey$answer, ": ", survey$n, collapse = ". "), ".")
+img_survey <- sprintf("![%s](%s)", survey_alt, survey_path)
+```
+
+Last month we asked about the biggest gap in the data you work with.
+`r capital(number_word(n_answers))` of you answered.
+`r capital(number_word(n_of_answer("one place")))` named getting the
+data into one place, and `r number_word(n_of_answer("decisions"))` named
+using the data for decisions. Thank you.
+
+`r img_survey`
+
+### Our question for you
+
+Our chatroom runs on Element, an open source tool, and hardly anyone
+uses it. Many work conversations in our sector have moved to WhatsApp.
+WhatsApp belongs to Meta and is not open source, which goes against our
+principles. We still want to be where you are. Where would you join an
+openwashdata community? Choose one answer with a click, and we will
+share the results in the next issue.
+
+```{=markdown}
+{{ survey.chatplatform }}
+```
+
+## Get Involved
+
+We believe the openwashdata project prospers when we have **YOU**
+work together and promote open science and data practice! No matter
+what background you are from, we come up with some ways for you to
+get involved:
+
+- [Join our chatroom to meet
+  people!](https://openwashdata.org/pages/get-started/chat/)
+- [Share your WASH data with
+  us](https://openwashdata.org/pages/blog/posts/2024-05-17-data-publication-1/)
+- Spread the word. Forward this email.
+- Got more ideas? [Leave us a message on Matrix to
+  collaborate!](https://matrix.to/#/%23openwashdata-lobby:staffchat.ethz.ch)
